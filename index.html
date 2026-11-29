@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>专业论文看板 · 废酸资源化与膜分离 / MVR 结晶 / 氨氮膜技术</title>
 <meta name="description" content="2023-11—2026-11 近三年国际英文 SCI 论文看板：废酸膜处理、MVR 蒸发结晶、脱氨膜与气体膜，共 24 篇，DOI 均经 Crossref 核对。">
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
 <style>
   :root{
     --bg:#f7f5f0; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
@@ -56,6 +57,28 @@
   .timeline .tx{font-size:14px;color:#374151}
   .timeline .tx b{color:var(--ink)}
   @media (max-width:560px){.timeline .yr{flex-basis:92px}}
+  /* ---------- 首页嵌入网络图 ---------- */
+  .netgraph{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 16px 12px;margin-top:14px}
+  .netgraph-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:10px}
+  .netgraph-head h3{margin:0;font-size:17px;line-height:1.45;
+    font-family:Georgia,"Noto Serif SC","Songti SC",serif}
+  .netgraph-head .hint{font-size:13px;color:var(--muted)}
+  #netgraph-canvas{height:420px;border:1px solid var(--line);border-radius:10px;
+    background:#fbfaf7;touch-action:none}
+  #netgraph-canvas .vis-network{outline:none}
+  .netgraph-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+  .netgraph-legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--tag-ink)}
+  .netgraph-legend .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .netgraph-legend .dot.diamond{border-radius:2px;transform:rotate(45deg)}
+  .netgraph-info{font-size:13.5px;color:#374151;margin:10px 0 2px;line-height:1.8}
+  .netgraph-info:empty{display:none}
+  .netgraph-info a{cursor:pointer}
+  .netgraph-fallback{font-size:14px;color:var(--muted);margin:10px 0 2px}
+  .card{transition:border-color .4s ease,box-shadow .4s ease,background-color .4s ease}
+  .card.flash{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.30);
+    background:var(--accent-soft)}
+  @media (max-width:820px){#netgraph-canvas{height:340px}}
 
   /* ---------- controls ---------- */
   .controls{position:sticky;top:0;z-index:10;background:var(--bg);
@@ -150,6 +173,16 @@
   <!-- ============ 总览 ============ -->
   <h2 class="section-title">总览</h2>
   <p class="section-sub">三个方向的主线趋势，以及三年内的发表分布。</p>
+  <div class="netgraph" id="netgraph">
+    <div class="netgraph-head">
+      <h3>论文关系网络图</h3>
+      <span class="hint">点论文节点跳到对应卡片 · 点主题或工艺段节点查看所含论文</span>
+    </div>
+    <div id="netgraph-canvas"></div>
+    <div class="netgraph-legend" id="netgraph-legend"></div>
+    <p class="netgraph-info" id="netgraph-info"></p>
+    <p class="netgraph-fallback" id="netgraph-fallback" hidden>网络图加载失败，<a href="graph.html">点这里打开单独的网络图页</a></p>
+  </div>
   <div class="themes">
     <div class="theme-card">
       <h3><span class="no">方向一</span>废酸资源化与膜分离</h3>
@@ -512,7 +545,7 @@ function cardHTML(p){
   var key = p.key ? '<p class="key"><b>关键数据：</b>'+esc(p.key)+'</p>' : '';
   var tags = p.tags.length
     ? '<div class="tags">'+p.tags.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>' : '';
-  return '<article class="card">'
+  return '<article class="card" id="paper-'+PAPERS.indexOf(p)+'">'
     + '<div class="badges">'+badges+'</div>'
     + '<h3>'+esc(p.title)+'</h3>'
     + '<p class="en-title">'+esc(p.en||'')+'</p>'
@@ -589,6 +622,111 @@ function renderAlts(){
   document.getElementById('alt-cards').innerHTML = ALTS.map(altHTML).join('');
 }
 
+/* ================= 首页嵌入网络图（与 graph.html 同源、同配色） ================= */
+var NET_GROUP = {
+  paper:{label:"论文", color:"#0f766e", border:"#0b5e57", size:15, shape:"dot"},
+  theme:{label:"主题", color:"#b45309", border:"#92400e", size:26, shape:"dot"},
+  tag:{label:"工艺段", color:"#15803d", border:"#166534", size:15, shape:"diamond"}
+};
+function netShortTitle(t){ return t.length > 14 ? t.slice(0,14).trimEnd() + "…" : t; }
+function netNodeColor(g){
+  return {background:g.color, border:g.border,
+    highlight:{background:g.color, border:g.border},
+    hover:{background:g.color, border:g.border}};
+}
+function netNodeFont(){
+  return {size:12, color:"#1f2937", strokeWidth:3, strokeColor:"#ffffff",
+    face:"-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif"};
+}
+function buildNetGraphData(){
+  var nodes = [], edges = [];
+  PAPERS.forEach(function(p,i){
+    nodes.push({id:"p"+i, label:netShortTitle(p.title), group:"paper", title:p.title,
+      shape:NET_GROUP.paper.shape, size:NET_GROUP.paper.size,
+      color:netNodeColor(NET_GROUP.paper), font:netNodeFont()});
+  });
+  [1,2,3].forEach(function(t){
+    nodes.push({id:"t"+t, label:THEMES[t].name, group:"theme", title:THEMES[t].name+"（8 篇）",
+      shape:NET_GROUP.theme.shape, size:NET_GROUP.theme.size,
+      color:netNodeColor(NET_GROUP.theme), font:netNodeFont()});
+  });
+  TAG_LIST.forEach(function(t,i){
+    nodes.push({id:"g"+i, label:t, group:"tag", title:"工艺段："+t,
+      shape:NET_GROUP.tag.shape, size:NET_GROUP.tag.size,
+      color:netNodeColor(NET_GROUP.tag), font:netNodeFont()});
+  });
+  PAPERS.forEach(function(p,i){
+    edges.push({from:"p"+i, to:"t"+p.theme});
+    p.tags.forEach(function(t){ edges.push({from:"p"+i, to:"g"+TAG_LIST.indexOf(t)}); });
+  });
+  return {nodes:nodes, edges:edges};
+}
+function jumpToCard(i){
+  var el = document.getElementById("paper-"+i);
+  if(!el){
+    /* 卡片被筛选藏起来了：先重置筛选再找 */
+    document.getElementById("f-reset").click();
+    el = document.getElementById("paper-"+i);
+  }
+  if(!el) return;
+  el.scrollIntoView({behavior:"smooth", block:"center"});
+  el.classList.add("flash");
+  setTimeout(function(){ el.classList.remove("flash"); }, 2000);
+}
+function netInfoList(title, list){
+  return '<b>'+esc(title)+'</b> <span style="color:#6b7280;font-size:13px">（'+list.length+' 篇）</span>：'
+    + list.map(function(i){ return '<a href="#" data-p="'+i+'">'+esc(PAPERS[i].title)+"</a>"; }).join("、");
+}
+function buildNetGraph(){
+  var canvas = document.getElementById("netgraph-canvas");
+  var fb = document.getElementById("netgraph-fallback");
+  var lg = document.getElementById("netgraph-legend");
+  if(typeof vis === "undefined"){
+    canvas.style.display = "none";
+    lg.style.display = "none";
+    fb.hidden = false;
+    return;
+  }
+  var data = buildNetGraphData();
+  var nodes = new vis.DataSet(data.nodes);
+  var edges = new vis.DataSet(data.edges);
+  var network = new vis.Network(canvas, {nodes:nodes, edges:edges}, {
+    nodes:{borderWidth:2},
+    edges:{color:{color:"#cbd5e1", highlight:"#0f766e", hover:"#0f766e"}, width:1.2, smooth:{type:"continuous"}},
+    physics:{enabled:true, barnesHut:{gravitationalConstant:-6000, centralGravity:0.25, springLength:160, springConstant:0.05, damping:0.09, avoidOverlap:0.3}, stabilization:{iterations:1200, updateInterval:25}},
+    interaction:{hover:true, tooltipDelay:150, zoomView:true, dragView:true, navigationButtons:false, keyboard:false}
+  });
+  network.on("stabilizationIterationsDone", function(){ network.setOptions({physics:{enabled:false}}); });
+  lg.innerHTML =
+      '<span><i class="dot" style="background:#0f766e"></i>论文 '+PAPERS.length+'</span>'
+    + '<span><i class="dot" style="background:#b45309"></i>主题 3</span>'
+    + '<span><i class="dot diamond" style="background:#15803d"></i>工艺段 '+TAG_LIST.length+'</span>'
+    + '<span style="color:var(--muted)">共 '+data.nodes.length+' 个节点、'+data.edges.length+' 条连线</span>';
+  var info = document.getElementById("netgraph-info");
+  network.on("click", function(params){
+    if(!params.nodes.length){ info.innerHTML = ""; return; }
+    var id = params.nodes[0];
+    if(id.charAt(0) === "p"){ jumpToCard(+id.slice(1)); return; }
+    if(id.charAt(0) === "t"){
+      var t = +id.slice(1), list = [];
+      PAPERS.forEach(function(p,i){ if(p.theme===t) list.push(i); });
+      info.innerHTML = netInfoList(THEMES[t].name, list);
+      return;
+    }
+    if(id.charAt(0) === "g"){
+      var g = +id.slice(1), list = [];
+      PAPERS.forEach(function(p,i){ if(p.tags.indexOf(TAG_LIST[g])!==-1) list.push(i); });
+      info.innerHTML = netInfoList("工艺段："+TAG_LIST[g], list);
+    }
+  });
+  info.addEventListener("click", function(ev){
+    var a = ev.target.closest("a[data-p]");
+    if(!a) return;
+    ev.preventDefault();
+    jumpToCard(+a.dataset.p);
+  });
+}
+
 function init(){
   // 期刊下拉：从数据中取唯一期刊
   var journals = [];
@@ -635,6 +773,7 @@ function init(){
   });
   renderAlts();
   render();
+  buildNetGraph();
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
