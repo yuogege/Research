@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专业论文看板 · 废酸资源化与膜分离 / MVR 结晶 / 氨氮膜技术</title>
+<meta name="description" content="2023-11—2026-11 近三年国际英文 SCI 论文看板：废酸膜处理、MVR 蒸发结晶、脱氨膜与气体膜，共 24 篇，DOI 均经 Crossref 核对。">
+<style>
+  :root{
+    --bg:#f7f5f0; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e0d8; --accent:#0f766e; --accent-soft:#e6f2f0;
+    --amber:#92400e; --amber-soft:#fef3c7; --green:#166534; --green-soft:#dcfce7;
+    --tag:#eef2f7; --tag-ink:#334155;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;font-size:16px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- header ---------- */
+  header{padding:40px 0 8px}
+  header h1{margin:0;font-family:Georgia,"Noto Serif SC","Songti SC",serif;
+    font-size:clamp(26px,4.5vw,38px);line-height:1.3}
+  header p.sub{margin:10px 0 0;color:var(--muted);font-size:15px}
+  .meta-badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;
+    background:#fff;border:1px solid var(--line);color:var(--tag-ink)}
+  .pill b{color:var(--accent)}
+
+  /* ---------- overview ---------- */
+  .section-title{font-family:Georgia,"Noto Serif SC","Songti SC",serif;
+    font-size:22px;margin:36px 0 4px}
+  .section-sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:820px){.themes{grid-template-columns:1fr}}
+  .theme-card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 18px 14px;display:flex;flex-direction:column}
+  .theme-card h3{margin:0 0 2px;font-size:17px;line-height:1.45}
+  .theme-card h3 .no{color:var(--accent);margin-right:6px}
+  .theme-card .count{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .theme-card p.trend{margin:0;font-size:14px;color:#374151}
+  .theme-card .jump{margin-top:auto;padding-top:12px;font-size:14px}
+
+  /* timeline */
+  .timeline{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;margin-top:14px}
+  .timeline ol{margin:0;padding:0;list-style:none}
+  .timeline li{display:flex;gap:14px;padding:9px 0;border-top:1px dashed var(--line)}
+  .timeline li:first-child{border-top:none;padding-top:0}
+  .timeline li:last-child{padding-bottom:0}
+  .timeline .yr{flex:0 0 118px;font-weight:700;color:var(--accent);font-size:14px;white-space:nowrap}
+  .timeline .tx{font-size:14px;color:#374151}
+  .timeline .tx b{color:var(--ink)}
+  @media (max-width:560px){.timeline .yr{flex-basis:92px}}
+
+  /* ---------- controls ---------- */
+  .controls{position:sticky;top:0;z-index:10;background:var(--bg);
+    padding:14px 0 10px;border-bottom:1px solid var(--line)}
+  .controls input[type=search]{width:100%;padding:11px 14px;font-size:15px;
+    border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .controls input[type=search]:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .filters select{padding:7px 10px;font-size:14px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;color:var(--ink)}
+  .filters label.oa{display:inline-flex;align-items:center;gap:5px;font-size:14px;
+    background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+  .filters button.reset{padding:7px 12px;font-size:14px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;color:var(--muted);cursor:pointer}
+  .filters button.reset:hover{color:var(--ink);border-color:#c9c2b8}
+  .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tagchip{padding:4px 12px;font-size:13px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--tag-ink);cursor:pointer}
+  .tagchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .result-line{font-size:13px;color:var(--muted);margin-top:10px}
+
+  /* ---------- paper cards ---------- */
+  .theme-block{margin-top:34px}
+  .theme-block>h2{font-family:Georgia,"Noto Serif SC","Songti SC",serif;
+    font-size:20px;margin:0 0 2px}
+  .theme-block>h2 .no{color:var(--accent)}
+  .theme-block>.trend{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:820px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 18px 16px;display:flex;flex-direction:column}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .badge{font-size:12px;padding:2px 9px;border-radius:999px}
+  .badge.type{background:#eef2f7;color:#334155}
+  .badge.review{background:var(--amber-soft);color:var(--amber)}
+  .badge.oa{background:var(--green-soft);color:var(--green)}
+  .card h3{margin:0 0 6px;font-size:16.5px;line-height:1.5;
+    font-family:Georgia,"Noto Serif SC","Songti SC",serif}
+  .card .authors{font-size:13.5px;color:var(--muted);margin:0 0 2px}
+  .card .cite{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+  .card .doi{font-size:13px;margin:0 0 10px;word-break:break-all}
+  .card .sum{font-size:14.5px;margin:0 0 10px;color:#374151}
+  .card .key{font-size:13.5px;background:var(--accent-soft);border-left:3px solid var(--accent);
+    padding:8px 11px;margin:0 0 10px;border-radius:0 8px 8px 0}
+  .card .key b{color:var(--accent)}
+  .card .rel{font-size:13.5px;background:#fafaf9;border:1px dashed var(--line);
+    padding:8px 11px;margin:0 0 10px;border-radius:8px;color:#4b5563}
+  .card .rel b{color:var(--ink)}
+  .card .tags{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
+  .card .tags span{font-size:12px;padding:2px 10px;border-radius:999px;
+    background:var(--tag);color:var(--tag-ink)}
+  .empty{padding:28px 0;text-align:center;color:var(--muted)}
+
+  /* ---------- further reading ---------- */
+  .alt-note{font-size:14px;color:#4b5563;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;margin:0 0 14px}
+  .alt-note b{color:var(--ink)}
+
+  footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:13.5px;color:var(--muted)}
+  footer p{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>专业论文看板</h1>
+    <p class="sub">废酸资源化与膜分离 · MVR 蒸发结晶 · 脱氨膜与气体膜 — 近三年国际英文 SCI 论文精选</p>
+    <div class="meta-badges">
+      <span class="pill"><b>24</b> 篇论文</span>
+      <span class="pill"><b>3</b> 个方向</span>
+      <span class="pill">范围 <b>2023-11-28 — 2026-11-28</b></span>
+      <span class="pill">DOI 均经 <b>Crossref</b> 核对</span>
+    </div>
+    <div style="margin-top:16px">
+      <a href="graph.html" style="display:inline-block;padding:9px 18px;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:700">网络图 · 论文关系知识图谱 →</a>
+      <span style="margin-left:10px;font-size:13.5px;color:var(--muted)">24 篇论文的节点关系图，可拖拽缩放、点节点看关联</span>
+    </div>
+  </header>
+
+  <!-- ============ 总览 ============ -->
+  <h2 class="section-title">总览</h2>
+  <p class="section-sub">三个方向的主线趋势，以及三年内的发表分布。</p>
+  <div class="themes">
+    <div class="theme-card">
+      <h3><span class="no">方向一</span>废酸资源化与膜分离</h3>
+      <div class="count">8 篇 · 2024 年 1 篇 / 2025 年 3 篇 / 2026 年 4 篇</div>
+      <p class="trend">耐酸膜从“扛得住酸”升级为“高通量、高选择性、可放大”；工艺从单一膜法转向扩散渗析 / 电渗析与纳滤、膜蒸馏、结晶的多级耦合；目标从单纯回收酸扩展到酸、金属、盐乃至氯气 / 氢气的多产物资源化。</p>
+      <div class="jump"><a href="#theme-1">查看 8 篇 ↓</a></div>
+    </div>
+    <div class="theme-card">
+      <h3><span class="no">方向二</span>MVR 蒸发结晶与高盐废水零排放</h3>
+      <div class="count">8 篇 · 2024 年 5 篇 / 2025 年 1 篇 / 2026 年 2 篇</div>
+      <p class="trend">从“单点脱盐”转向“膜—热耦合分盐 + 资源化”的全链条零排放：高压膜 / OARO 先提浓以缩小蒸发负荷，MVR 能效全局优化与耐氯腐蚀材质选型是工程落地关键，母液杂质脱除与高纯分盐产品决定零排放能否从成本中心变成收益来源。</p>
+      <div class="jump"><a href="#theme-2">查看 8 篇 ↓</a></div>
+    </div>
+    <div class="theme-card">
+      <h3><span class="no">方向三</span>氨氮 / 氮氧化物 / 有机废气 + 膜检测表征</h3>
+      <div class="count">8 篇 · 2024 年 4 篇 / 2025 年 4 篇 / 2026 年 0 篇</div>
+      <p class="trend">从“达标处理”转向“资源化回收 + 在线原位监测”：氨和硝酸盐不再只求去除，而是回收成氨肥产品；膜研究从离线表征转向不停机原位监测，乃至膜本身兼作传感器与执行器。</p>
+      <div class="jump"><a href="#theme-3">查看 8 篇 ↓</a></div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <ol>
+      <li><span class="yr">2023-11-28</span><span class="tx"><b>窗口起点</b> — 收录范围自此日开始。</span></li>
+      <li><span class="yr">2024 · 10 篇</span><span class="tx">MVR 与结晶、膜结垢机制集中发表的一年：Nature Water 低温低结垢浓缩、ES&amp;T 电化学脱硝制氨、纳滤 / 膜蒸馏混合结垢对比。</span></li>
+      <li><span class="yr">2025 · 8 篇</span><span class="tx">耐酸 NF 喷涂放大制备、膜接触器氨回收成固体肥、AIE 膜孔径原位监测；MVR 全局优化与母液杂质研究并行。</span></li>
+      <li><span class="yr">2026 · 6 篇</span><span class="tx">COF 耐酸膜登上 Nature Communications、高盐废水零排放里程碑综述、稀土冶炼母液杂质选择性脱除。</span></li>
+      <li><span class="yr">2026-11-28</span><span class="tx"><b>窗口终点</b> — 收录范围至此日为止。</span></li>
+    </ol>
+  </div>
+
+  <!-- ============ 搜索与筛选 ============ -->
+  <div class="controls" id="controls">
+    <input type="search" id="q" placeholder="搜索标题、作者、期刊、摘要、关联…" aria-label="搜索论文">
+    <div class="filters">
+      <select id="f-theme" aria-label="方向筛选">
+        <option value="">方向：全部</option>
+        <option value="1">方向一 · 废酸膜处理</option>
+        <option value="2">方向二 · MVR / 结晶</option>
+        <option value="3">方向三 · 脱氨膜 / 气体膜</option>
+      </select>
+      <select id="f-year" aria-label="年份筛选">
+        <option value="">年份：全部</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+      </select>
+      <select id="f-journal" aria-label="期刊筛选">
+        <option value="">期刊：全部</option>
+      </select>
+      <label class="oa"><input type="checkbox" id="f-oa"> 仅看开放获取（OA）</label>
+      <button class="reset" id="f-reset" type="button">重置筛选</button>
+    </div>
+    <div class="tagrow" id="tagrow" aria-label="工艺段筛选"></div>
+    <div class="result-line" id="result-line"></div>
+  </div>
+
+  <!-- ============ 论文卡片（JS 渲染） ============ -->
+  <main id="papers"></main>
+  <noscript><p class="empty">本页面需要启用 JavaScript 才能显示论文卡片。</p></noscript>
+
+  <!-- ============ 延伸阅读 ============ -->
+  <h2 class="section-title" id="further">延伸阅读</h2>
+  <p class="section-sub">已核实但未计入正选 24 篇的备选论文。</p>
+  <div class="cards" id="alt-cards"></div>
+  <p class="alt-note" style="margin-top:14px"><b>窗口外说明：</b>Rutten 等关于纳滤压力衰减法 / 示踪剂法在线完整性检测的论文（ACS EST Water 2023, 3, 3884–3892，DOI: <a href="https://doi.org/10.1021/acsestwater.3c00307" target="_blank" rel="noopener">10.1021/acsestwater.3c00307</a>）发表于 2023-11-02，早于窗口下限 2023-11-28，故未列入。</p>
+
+  <footer>
+    <p><b>数据说明：</b>收录范围 2023-11-28 — 2026-11-28，全部为国际英文 SCI 期刊论文；每篇标题、作者、期刊、年份、DOI 均经 Crossref 核对（方向二另经 OpenAlex 双重核对）。</p>
+    <p><b>关键数据</b>一栏仅摘录原文摘要中已有的数字；摘要中无可用关键数字的论文，该栏留空，不作推测。</p>
+    <p>看板内容更新：每月新增论文。页面生成于 2026-11-29。</p>
+  </footer>
+
+</div>
+
+<script>
+/* ================= 数据：24 篇正选论文 =================
+   字段：theme 方向(1/2/3)；type 研究/综述；title；authors；cite 期刊·卷·年；
+   year；journal；doi；sum 摘要；rel 与本人工艺的关联；key 关键数据（无则 null）；
+   oa 是否开放获取（仅按来源文件标注）；tags 工艺段标签。 */
+var PAPERS = [
+/* ---------- 方向一：废酸资源化与膜分离 ---------- */
+{theme:1,type:"研究",title:"Thiazole-conjugated covalent organic framework membranes enable ultraselective molecular desalination under strongly acidic conditions",
+ authors:"第一作者 Yu Liao · 通讯 Gang Han（南开大学）",
+ cite:"Nature Communications 17 · 2026",year:2026,journal:"Nature Communications",
+ doi:"10.1038/s41467-025-68171-9",
+ sum:"噻唑键联 COF 膜在 12 M 盐酸中仍保持结构稳定，实现强酸条件下的超选择性分子脱盐。",
+ rel:"目前耐酸膜材料的上限标杆——若其 NF 段要升级耐酸膜，可对照该 COF 膜的耐酸机理与选择性设计思路。",
+ key:"耐 12 M 盐酸，结构稳定",oa:false,tags:["NF"]},
+{theme:1,type:"研究",title:"Spontaneous chlorine production from chloride-containing brines",
+ authors:"第一作者 Chenguang Zhu · 通讯 Jun Gao（中科院青岛生物能源与过程研究所）",
+ cite:"Nature Communications 17 · 2026",year:2026,journal:"Nature Communications",
+ doi:"10.1038/s41467-025-68181-7",
+ sum:"利用含氯废酸自身的盐差渗透能，无需外加电即可连续产氯气，同时回收酸并联产氢气。",
+ rel:"他的 10% 液体氯化铝路线之外的一条思路——含氯废酸可直接转化为氯气/氢气等高值产品。",
+ key:null,oa:false,tags:[]},
+{theme:1,type:"研究",title:"Scaling-free electro-membrane crystallization enabled by electric field-assisted organic acid control",
+ authors:"第一作者 Yangbo Qiu · 通讯 Chuyang Tang（香港大学）",
+ cite:"Nature Communications 17 · 2026",year:2026,journal:"Nature Communications",
+ doi:"10.1038/s41467-026-75277-1",
+ sum:"用电场引导有机酸进入膜基质溶解氢氧化物垢层，使电驱动膜结晶在回收金属的同时实现无结垢运行、结垢转化为可回收晶体。",
+ rel:"直接对应他 MVR+结晶段最怕的结垢问题——电场-有机酸协同防垢的机理可借鉴到高盐结晶母液处理。",
+ key:null,oa:false,tags:["结晶"]},
+{theme:1,type:"研究",title:"Highly permeable acid-resistant nanofiltration membranes for metallurgical spent acid treatment: Structure–performance relationships and selective separation mechanisms",
+ authors:"第一作者 Lichao Teng · 通讯 Jianquan Luo（中科院过程工程所）",
+ cite:"Desalination 617 · 2026, 119479",year:2026,journal:"Desalination",
+ doi:"10.1016/j.desal.2025.119479",
+ sum:"耐酸纳滤膜通量达 9.80 L·m⁻²·h⁻¹·bar⁻¹，MgCl₂ 截留 >98%，在 20% 硫酸/盐酸/磷酸中浸泡 30 天性能不衰减，并完成 1812 中试组件验证。",
+ rel:"与他 NF 酸盐分离段直接对标——高通量耐酸膜的选型参数（孔径、电荷、pH 影响）与中试数据可直接参考。",
+ key:"通量 9.80 L·m⁻²·h⁻¹·bar⁻¹；MgCl₂ 截留 >98%；20% 硫酸/盐酸/磷酸浸泡 30 天性能不衰减；1812 中试组件验证",
+ oa:false,tags:["NF"]},
+{theme:1,type:"研究",title:"Sustainable spray coating fabrication of acid-resistant polyamine nanofiltration membrane to separate heavy metal ions and treat acid wastewater",
+ authors:"第一作者 Kayode Hassan Lasisi · 通讯 Kaisong Zhang（中国海洋大学）",
+ cite:"Journal of Membrane Science 724 · 2025, 123989",year:2025,journal:"Journal of Membrane Science",
+ doi:"10.1016/j.memsci.2025.123989",
+ sum:"首次用喷涂聚合法批量制备耐酸聚胺纳滤膜，通量 9.1 L·m⁻²·h⁻¹·bar⁻¹，二价阳离子截留最高 98.6%，重金属截留 >90% 且耐酸稳定。",
+ rel:"喷涂法是耐酸 NF 膜从实验室走向工程放大的可行路径，对他选膜和评估供应商有直接参考价值。",
+ key:"通量 9.1 L·m⁻²·h⁻¹·bar⁻¹；二价阳离子截留最高 98.6%；重金属截留 >90%",
+ oa:false,tags:["NF"]},
+{theme:1,type:"研究",title:"Recycling aluminum from polyaluminum chloride sludge through acid dissolution and cation resin separation/purification",
+ authors:"第一作者 Jiawu Liu · 通讯 Xiaoguang Meng",
+ cite:"Water Research 262 · 2024, 122096",year:2024,journal:"Water Research",
+ doi:"10.1016/j.watres.2024.122096",
+ sum:"用酸溶出聚合氯化铝污泥中的铝，再经阳离子树脂分离纯化，回收铝盐作混凝剂回用，并系统考察了腐殖酸与重金属的去除。",
+ rel:"与他“树脂 + 铝盐回收”段同构——酸溶-树脂纯化回收铝盐的工艺参数与杂质控制可直接借鉴到硫酸铝产品提纯。",
+ key:null,oa:false,tags:["树脂"]},
+{theme:1,type:"研究",title:"Calcium carbonate precoating/acid cleaning method for fouling control in ceramic nanofiltration membranes",
+ authors:"第一作者 Yuke Li · 通讯 Sebastiaan G.J. Heijman（荷兰代尔夫特理工大学）",
+ cite:"Separation and Purification Technology 356 · 2025, 130002",year:2025,journal:"Separation and Purification Technology",
+ doi:"10.1016/j.seppur.2024.130002",
+ sum:"在陶瓷纳滤膜表面预涂碳酸钙保护层，再用柠檬酸等酸清洗溶解除去滤饼层，可替代强氧化剂清洗恢复通量，预涂颗粒越小效果越好。",
+ rel:"直接对应他陶瓷膜段的运行维护——碳酸钙预涂+酸洗是比氯清洗更温和的陶瓷纳滤防污方案。",
+ key:null,oa:false,tags:["陶瓷表征"]},
+{theme:1,type:"综述",title:"Recovery of Inorganic Waste Sulfuric Acid by Membrane Separation: A Concise Review",
+ authors:"第一作者 Xiaobao Jia · 通讯 Yalong Liao",
+ cite:"JOM 77(11) · 2025, 8285–8295",year:2025,journal:"JOM",
+ doi:"10.1007/s11837-025-07696-2",
+ sum:"系统评述膜法回收无机废硫酸的各路线（扩散渗析、电渗析、膜蒸馏及耦合工艺），指出陶瓷膜预处理 + 扩散渗析/电渗析与膜蒸馏耦合是解决膜污染与能耗的关键方向。",
+ rel:"全文就是他这条工艺路线的现状地图——各膜法优缺点对比与耦合工艺展望可作为他工艺选型与立项论证的引用依据。",
+ key:null,oa:false,tags:[]},
+/* ---------- 方向二：MVR 蒸发结晶与高盐废水零排放 ---------- */
+{theme:2,type:"综述",title:"Recent development in high-salinity wastewater treatment technologies for zero liquid discharge",
+ authors:"第一作者 Laiyu Zhang（清华深圳国际研究生院）· 通讯 Qian Chen",
+ cite:"Water Research 297 · 2026, 125725",year:2026,journal:"Water Research",
+ doi:"10.1016/j.watres.2026.125725",
+ sum:"系统梳理高盐废水零排放全链条技术：预处理—核心处理（RO/HPRO/OARO、高压膜、热浓缩 40–250 kWh/m³）—后处理，重点比较膜-热耦合工艺、分盐回收与智能控制。",
+ rel:"可作为他整条工艺链（纳滤+树脂→MVR→结晶）的选型对标框架，尤其对高压膜提浓以缩小蒸发负荷的经济性判断有直接参考价值。",
+ key:"热浓缩能耗 40–250 kWh/m³",oa:false,tags:["MVR","结晶"]},
+{theme:2,type:"研究",title:"Deterministic Global Optimization of Mechanical Vapor Recompression for Brine Concentration in Chlor-Alkali Electrolysis",
+ authors:"第一作者 Jannik T. Lüthje（RWTH Aachen）· 通讯 Alexander Mitsos",
+ cite:"Industrial & Engineering Chemistry Research 64(44) · 2025, 21183–21195",year:2025,journal:"Industrial & Engineering Chemistry Research",
+ doi:"10.1021/acs.iecr.5c02189",
+ sum:"用机理模型+神经网络代理模型对高盐废水 MVR 做确定性全局优化，比选 16 种布局后热集成单效单压缩机方案最优，并证明钛材不经济、镍基合金才有经济可行性。",
+ rel:"MVR 布局选型与材质选择的直接依据——氯离子工况下钛 vs 镍合金的经济性结论对他选蒸发器材质有警示意义。",
+ key:"比选 16 种 MVR 布局；热集成单效单压缩机方案最优；钛材不经济，镍基合金才有经济可行性",
+ oa:false,tags:["MVR"]},
+{theme:2,type:"研究",title:"Evaluation of mechanical vapor recompression and easy multi-effect desalination systems in different climate conditions—sensitivity and 7E analysis",
+ authors:"第一作者 Hamed Kariman（Edith Cowan University）· 通讯 Mehdi Khiadani",
+ cite:"Desalination 582 · 2024, 117601",year:2024,journal:"Desalination",
+ doi:"10.1016/j.desal.2024.117601",
+ sum:"在不同气候条件下对 MVR 与简易多效蒸馏做 7E（能量、㶲、经济、环境等七维度）对比与敏感性分析，给出两种路线的适用边界。",
+ rel:"MVR 与多效蒸发二选一的决策依据和能耗对标基准，可用来复核他现有 MVR 路线的合理性。",
+ key:null,oa:true,tags:["MVR"]},
+{theme:2,type:"研究",title:"Contrasting mixed scaling patterns and mechanisms of nanofiltration and membrane distillation",
+ authors:"第一作者 Libing Zheng（中科院生态环境研究中心）· 通讯 Mathias Ulbricht、Bart Van der Bruggen、Yuansong Wei",
+ cite:"Water Research 258 · 2024, 121671",year:2024,journal:"Water Research",
+ doi:"10.1016/j.watres.2024.121671",
+ sum:"对比高盐零排放场景下纳滤与膜蒸馏的混合结垢机制：纳滤以表面结晶堵孔为主（Mg-Si 水合物），膜蒸馏以 CaSO₄ 体相结晶为主，硅与有机物共存会加剧结垢、有机物则有延缓体相结晶的反结垢作用。",
+ rel:"直接对应他的纳滤分盐段——CaSO₄/硅垢的防控思路与他进 MVR 前的膜段运行稳定性相关。",
+ key:null,oa:false,tags:["NF"]},
+{theme:2,type:"研究",title:"Long-term simulation of crystallization fouling in a forced circulation crystallizer",
+ authors:"第一作者 Jamal Darand · 通讯 Ali Jafarian（Tarbiat Modares University）",
+ cite:"International Journal of Heat and Mass Transfer 231 · 2024, 125845",year:2024,journal:"International Journal of Heat and Mass Transfer",
+ doi:"10.1016/j.ijheatmasstransfer.2024.125845",
+ sum:"对强制循环结晶器内的结晶结垢过程做长期模拟，预测换热面结垢生长与传热衰减规律。",
+ rel:"可用于他的结晶器换热面结垢预测与清洗周期设计，避免结晶器因结垢导致传热崩溃。",
+ key:null,oa:false,tags:["结晶"]},
+{theme:2,type:"研究",title:"Mineral scaling and organic fouling in electrodialytic crystallization",
+ authors:"第一作者 Yiqun Yao（Colorado State University）· 通讯 Tiezheng Tong",
+ cite:"Journal of Membrane Science 707 · 2024, 123024",year:2024,journal:"Journal of Membrane Science",
+ doi:"10.1016/j.memsci.2024.123024",
+ sum:"研究电渗析结晶制盐过程中的矿物结垢与有机污染机制，揭示结垢如何制约盐回收效率与晶体品质。",
+ rel:"与他“分盐提纯、产硫酸铝/氯化铝产品”的目标相关——电渗析结晶是分盐制高纯盐的备选路线，其结垢控制经验可迁移。",
+ key:null,oa:true,tags:["结晶"]},
+{theme:2,type:"研究",title:"Selective removal of calcium, lead, zinc and magnesium from evaporative crystallization mother liquor of high-ammonium and high-salinity wastewater from rare earth smelting",
+ authors:"第一作者 Jisen Huang（赣南科技学院）· 通讯 Bin Zeng、Lijinhong Huang",
+ cite:"BMC Chemistry 20 · 2026, article 131",year:2026,journal:"BMC Chemistry",
+ doi:"10.1186/s13065-026-01807-z",
+ sum:"针对稀土冶炼高氨氮高盐废水蒸发结晶母液，选择性脱除其中累积的 Ca、Pb、Zn、Mg 等杂质离子，为母液回用扫清障碍。",
+ rel:"直接对应他最关心的母液循环杂质累积问题——母液中 Ca/Mg/重金属的脱除方案可直接借鉴。",
+ key:"选择性脱除母液中累积的 Ca、Pb、Zn、Mg",oa:true,tags:["结晶"]},
+{theme:2,type:"研究",title:"Accelerated low-temperature, low-fouling brine concentration through evaporative ion exchange mediated by the effect of functional groups",
+ authors:"第一作者 Hao Chen · 通讯 Arup K. SenGupta（Lehigh University）",
+ cite:"Nature Water 2(10) · 2024, 1009–1018",year:2024,journal:"Nature Water",
+ doi:"10.1038/s44221-024-00305-7",
+ sum:"利用官能团介导的蒸发离子交换实现低温、低结垢的卤水加速浓缩，为高盐浓缩提供了一条不依赖高温蒸发的低结垢新路径。",
+ rel:"低温低结垢浓缩的新思路，可作为他 MVR 前段浓缩的补充或替代路线参考，尤其适合结垢严重的料液。",
+ key:null,oa:false,tags:[]},
+/* ---------- 方向三：氨氮/氮氧化物/有机废气 + 膜检测表征 ---------- */
+{theme:3,type:"研究",title:"Ammonia recovery from ion exchange brine via hollow fibre membrane contactors: Operational insights and product formation",
+ authors:"第一作者 Hacer Sakar · 通讯 Ana Soares（Cranfield University）",
+ cite:"Chemical Engineering Journal 523 · 2025, 167872",year:2025,journal:"Chemical Engineering Journal",
+ doi:"10.1016/j.cej.2025.167872",
+ sum:"两级串联中空纤维膜接触器以硫酸为吸收液，从离子交换再生盐水（1190 mg NH₄⁺-N/L）中回收氨氮达 99.98%，并制得高纯度硫酸铵产品。",
+ rel:"最贴近工程落地的一篇，给出膜接触器串联运行参数、水迁移规律和硫酸铵产品纯度数据，可直接用于吹脱塔后膜脱氨段的工艺设计与产品化论证。",
+ key:"进水 1190 mg NH₄⁺-N/L；氨回收率 99.98%",oa:false,tags:["脱氨膜"]},
+{theme:3,type:"研究",title:"Direct solid-phase nitrogenous fertilizer recovery from wastewater: The hybrid system of membrane contactor and solvent-driven fractional crystallization",
+ authors:"第一作者 Jaebeom Park · 通讯 Yongju Choi（首尔国立大学）",
+ cite:"Water Research 278 · 2025, 123372",year:2025,journal:"Water Research",
+ doi:"10.1016/j.watres.2025.123372",
+ sum:"膜接触器（液—气模式）吹脱出的气态氨直接进入溶剂驱动分级结晶罐，一步制得固体硫酸铵或磷酸一铵/磷酸二铵混合肥，酸转化率达 81.54%（磷酸）和 83.84%（硫酸），有机溶剂可循环 5 次以上。",
+ rel:"突破了“膜法只能回收硫酸铵溶液”的局限，给出氨→固体肥料的产品升级路线，对他“膜法氨回收成产品”的目标最有参考价值。",
+ key:"酸转化率 81.54%（磷酸）/ 83.84%（硫酸）；有机溶剂循环 5 次以上",
+ oa:false,tags:["脱氨膜","结晶"]},
+{theme:3,type:"研究",title:"Modeling nitrogen recovery and water transport in gas-permeable membranes",
+ authors:"第一作者 Cristopher Da Silva（巴塞罗那大学）· 末位作者 Joan Dosta（通讯作者未在摘要页明确标注）",
+ cite:"Water Research 269 · 2025, 122771",year:2025,journal:"Water Research",
+ doi:"10.1016/j.watres.2024.122771",
+ sum:"首次在透气膜接触器模型中同时纳入氨传质与水迁移（渗透压驱动），在 2.4–10.6 g N/L、35 °C、pH 9 条件下验证，给出氨传质系数 Km=(1.2–2.1)×10⁻⁶ m/s、水传质系数 Kw=(2.8–8.2)×10⁻¹⁰ m/(s·bar)。",
+ rel:"可直接用于膜接触器选型与放大计算，特别是预测吸收液被水稀释/体积膨胀的程度，避免硫酸铵产品浓度达不到设计值。",
+ key:"2.4–10.6 g N/L，35 °C，pH 9；Km (1.2–2.1)×10⁻⁶ m/s；Kw (2.8–8.2)×10⁻¹⁰ m/(s·bar)",
+ oa:false,tags:["脱氨膜"]},
+{theme:3,type:"研究",title:"Electrochemical Reduction of Flue Gas Denitrification Wastewater to Ammonia Using a Dual-Defective Cu₂O@Cu Heterojunction Electrode",
+ authors:"第一作者 Runlong Hao · 通讯 Runlong Hao / Xuanhao Wu / Lidong Wang",
+ cite:"Environmental Science & Technology 58(12) · 2024, 5557–5566",year:2024,journal:"Environmental Science & Technology",
+ doi:"10.1021/acs.est.3c09811",
+ sum:"湿法脱硝产生的硝酸盐废水用电化学法高选择性转化为氨，法拉第效率 99.5%、氨选择性 100%，并联产硫酸铵肥料。",
+ rel:"为他的 NOx 吸收/预处理工艺提供“吸收液不作废水排放、而是电化学回收成氨/铵肥”的资源化后端路线，可直接对接其预处理段的含硝废液。",
+ key:"法拉第效率 99.5%；氨选择性 100%",oa:false,tags:["NOx"]},
+{theme:3,type:"研究",title:"Kinetics of Nitric Oxide Absorption from Flue Gas Using an Advanced Oxidation Process with Sodium Persulfate Solution",
+ authors:"第一作者 Jing Liu · 通讯 Yong Dong（山东大学）",
+ cite:"Industrial & Engineering Chemistry Research 63(12) · 2024, 5053–5064",year:2024,journal:"Industrial & Engineering Chemistry Research",
+ doi:"10.1021/acs.iecr.3c03993",
+ sum:"过硫酸钠高级氧化湿法吸收 NO 的传质–反应动力学研究，NO 为拟 0.6 级、过硫酸钠为拟 0.15 级，气相传质是速控步骤，反应发生在液膜内。",
+ rel:"给出氧化吸收 NO 的定量动力学模型与 pH/温度/氧化剂浓度的影响规律，可用于校核和优化他的 NOx 预处理吸收塔设计参数。",
+ key:"NO 拟 0.6 级；过硫酸钠拟 0.15 级；气相传质为速控步骤",oa:false,tags:["NOx"]},
+{theme:3,type:"研究",title:"Thermodynamic design and experimental study of a condensation recovery system for VOCs",
+ authors:"第一作者 Qingfeng Jiang（通讯作者未在检索页确认）",
+ cite:"Applied Thermal Engineering 236 · 2024, 121822",year:2024,journal:"Applied Thermal Engineering",
+ doi:"10.1016/j.applthermaleng.2023.121822",
+ sum:"VOCs 冷凝回收系统的热力学设计与实验研究，给出系统设计方法并经实验验证。",
+ rel:"与其已授权的高浓度有机废气冷凝回收装置同属冷凝回收路线，可作制冷流程、能耗与回收性能的对标设计参考。",
+ key:null,oa:false,tags:["VOC"]},
+{theme:3,type:"研究",title:"Unveiling the pore size change in polyamide membrane using aggregation induced emission",
+ authors:"第一作者 Yiman He · 通讯 Jian Jin（靳健）",
+ cite:"Journal of Membrane Science 714 · 2025, 123434",year:2025,journal:"Journal of Membrane Science",
+ doi:"10.1016/j.memsci.2024.123434",
+ sum:"把聚集诱导发光（AIE）基团共价接入聚酰胺分离层，用荧光强度实时反映 NF/RO 膜孔径的胀缩变化，替代离线 AFM/PAS 等耗时表征。",
+ rel:"可为纳滤膜在线完整性检测提供“孔径变化—荧光信号”的原位监测新思路，区别于压力衰减法的离线停机检测。",
+ key:null,oa:false,tags:["NF"]},
+{theme:3,type:"研究",title:"Piezoceramic membrane with built-in ultrasound for reactive oxygen species generation and synergistic vibration anti-fouling",
+ authors:"第一作者兼通讯作者 Yang Zhao（赵阳，东南大学）",
+ cite:"Nature Communications 15 · 2024, 4845",year:2024,journal:"Nature Communications",
+ doi:"10.1038/s41467-024-49266-1",
+ sum:"Mn/BaTiO₃ 压电陶瓷膜通交流电（20 V、265 kHz）产生内置超声振动并产生活性氧，协同抗油、抗菌及无机胶体污染。",
+ rel:"陶瓷膜“膜本身即传感器/执行器”的原位一体化思路，可启发陶瓷在线表征装置（CN223500894U）从单纯表征向“在线监测 + 原位干预”升级。",
+ key:"交流电 20 V、265 kHz 驱动内置超声",oa:false,tags:["陶瓷表征"]}
+];
+
+/* ================= 数据：4 篇延伸阅读（备选） ================= */
+var ALTS = [
+{title:"（备选）VMD 膜蒸馏耦合 MVR 的立式 / 卧式组件对比",
+ authors:"Si 等",
+ cite:"Desalination 569 · 2024, 117039",doi:"10.1016/j.desal.2023.117039",
+ sum:"真空膜蒸馏（VMD）耦合 MVR 的立式与卧式组件对比研究。",
+ note:"方向二备选，未计入正选 8 篇。"},
+{title:"（备选）强制循环结晶器结晶—颗粒结垢耦合动力学",
+ authors:"Darand & Jafarian",
+ cite:"Journal of Crystal Growth 669 · 2025, 128315",doi:"10.1016/j.jcrysgro.2025.128315",
+ sum:"强制循环结晶器内结晶与颗粒结垢的耦合动力学研究。",
+ note:"与方向二第 5 篇同作者同主题，故未列入正选。"},
+{title:"（备选）Crossflow membrane filtration system for operando fouling characterization using transmission x-ray scattering",
+ authors:"Nassr 等",
+ cite:"Review of Scientific Instruments 96(6) · 2025, 065209",doi:"10.1063/5.0264117",
+ sum:"错流系统 + 透射 SAXS/WAXS，在真实工况下实时观测膜面纳米级污染演变。",
+ note:"未入选原因：该刊非 Q1，且方法依赖同步辐射光源，工程化门槛高。"},
+{title:"（备选）Ni₂P–Ni 双活性位串联电催化硝酸盐制氨",
+ authors:"Zuo 等",
+ cite:"Journal of Hazardous Materials 500 · 2025, 140387",doi:"10.1016/j.jhazmat.2025.140387",
+ sum:"Ni₂P–Ni 双活性位串联电催化硝酸盐制氨，法拉第效率 95.55%，2.5 h 硝酸盐去除 99.4%。",
+ key:"法拉第效率 95.55%；2.5 h 硝酸盐去除 99.4%",
+ note:"可与方向三第 4 篇（电化学脱硝废水制氨）互补。"}
+];
+
+/* ================= 渲染与筛选 ================= */
+var THEMES = {
+  1:{name:"方向一 · 废酸资源化与膜分离",
+     trend:"耐酸膜从“扛得住酸”升级为“高通量、高选择性、可放大”，工艺从单一膜法转向扩散渗析/电渗析与纳滤、膜蒸馏、结晶的多级耦合，目标从单纯回收酸扩展到酸、金属、盐乃至氯气/氢气的多产物资源化。"},
+  2:{name:"方向二 · MVR 蒸发结晶与高盐废水零排放",
+     trend:"从“单点脱盐”转向“膜—热耦合分盐 + 资源化”的全链条零排放——高压膜/OARO 先提浓以缩小蒸发负荷，MVR 能效全局优化与耐氯腐蚀材质选型是工程落地关键，结垢研究从膜面转向体相结晶控制，母液杂质脱除与高纯分盐产品决定零排放能否从成本中心变成收益来源。"},
+  3:{name:"方向三 · 氨氮 / 氮氧化物 / 有机废气 + 膜检测表征",
+     trend:"从“达标处理”转向“资源化回收 + 在线原位监测”——氨和硝酸盐不再只求去除，而是回收成氨肥产品；膜研究从离线表征转向不停机原位监测，乃至膜本身兼作传感器与执行器。"}
+};
+var TAG_LIST = ["NF","树脂","MVR","结晶","脱氨膜","NOx","VOC","陶瓷表征"];
+var activeTag = "";
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function cardHTML(p){
+  var badges = '<span class="badge '+(p.type==="综述"?"review":"type")+'">'+p.type+'</span>'
+    + (p.oa ? '<span class="badge oa">开放获取 OA</span>' : '');
+  var key = p.key ? '<p class="key"><b>关键数据：</b>'+esc(p.key)+'</p>' : '';
+  var tags = p.tags.length
+    ? '<div class="tags">'+p.tags.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>' : '';
+  return '<article class="card">'
+    + '<div class="badges">'+badges+'</div>'
+    + '<h3>'+esc(p.title)+'</h3>'
+    + '<p class="authors">'+esc(p.authors)+'</p>'
+    + '<p class="cite">'+esc(p.cite)+'</p>'
+    + '<p class="doi">DOI: <a href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">'+esc(p.doi)+'</a></p>'
+    + '<p class="sum">'+esc(p.sum)+'</p>'
+    + key
+    + '<p class="rel"><b>关联：</b>'+esc(p.rel)+'</p>'
+    + tags
+    + '</article>';
+}
+
+function altHTML(a){
+  var key = a.key ? '<p class="key"><b>关键数据：</b>'+esc(a.key)+'</p>' : '';
+  return '<article class="card">'
+    + '<h3>'+esc(a.title)+'</h3>'
+    + '<p class="authors">'+esc(a.authors)+'</p>'
+    + '<p class="cite">'+esc(a.cite)+'</p>'
+    + '<p class="doi">DOI: <a href="https://doi.org/'+esc(a.doi)+'" target="_blank" rel="noopener">'+esc(a.doi)+'</a></p>'
+    + '<p class="sum">'+esc(a.sum)+'</p>'
+    + key
+    + '<p class="rel"><b>备注：</b>'+esc(a.note)+'</p>'
+    + '</article>';
+}
+
+function currentFilters(){
+  return {
+    q: document.getElementById('q').value.trim().toLowerCase(),
+    theme: document.getElementById('f-theme').value,
+    year: document.getElementById('f-year').value,
+    journal: document.getElementById('f-journal').value,
+    oa: document.getElementById('f-oa').checked,
+    tag: activeTag
+  };
+}
+
+function matchPaper(p,f){
+  if(f.theme && String(p.theme)!==f.theme) return false;
+  if(f.year && String(p.year)!==f.year) return false;
+  if(f.journal && p.journal!==f.journal) return false;
+  if(f.oa && !p.oa) return false;
+  if(f.tag && p.tags.indexOf(f.tag)===-1) return false;
+  if(f.q){
+    var hay = (p.title+" "+p.authors+" "+p.journal+" "+p.cite+" "+p.sum+" "+p.rel+" "+(p.key||"")+" "+p.tags.join(" ")).toLowerCase();
+    if(hay.indexOf(f.q)===-1) return false;
+  }
+  return true;
+}
+
+function render(){
+  var f = currentFilters();
+  var shown = 0, html = "";
+  [1,2,3].forEach(function(t){
+    var list = PAPERS.filter(function(p){return p.theme===t && matchPaper(p,f);});
+    if(!list.length) return;
+    shown += list.length;
+    html += '<section class="theme-block" id="theme-'+t+'">'
+      + '<h2><span class="no">方向'+["","一","二","三"][t]+'</span> '+esc(THEMES[t].name.split(" · ")[1])+'</h2>'
+      + '<p class="trend">'+esc(THEMES[t].trend)+'</p>'
+      + '<div class="cards">'+list.map(cardHTML).join('')+'</div></section>';
+  });
+  var main = document.getElementById('papers');
+  main.innerHTML = html || '<p class="empty">没有符合筛选条件的论文，试试放宽条件。</p>';
+  document.getElementById('result-line').textContent =
+    '共 24 篇 · 当前显示 ' + shown + ' 篇'
+    + (f.q||f.theme||f.year||f.journal||f.oa||f.tag ? '（已筛选）' : '');
+}
+
+function renderAlts(){
+  document.getElementById('alt-cards').innerHTML = ALTS.map(altHTML).join('');
+}
+
+function init(){
+  // 期刊下拉：从数据中取唯一期刊
+  var journals = [];
+  PAPERS.forEach(function(p){ if(journals.indexOf(p.journal)===-1) journals.push(p.journal); });
+  journals.sort();
+  var sel = document.getElementById('f-journal');
+  journals.forEach(function(j){
+    var o = document.createElement('option'); o.value = j; o.textContent = j; sel.appendChild(o);
+  });
+  // 工艺段标签 chips
+  var row = document.getElementById('tagrow');
+  TAG_LIST.forEach(function(t){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tagchip'; b.textContent = t;
+    b.addEventListener('click', function(){
+      activeTag = (activeTag===t) ? "" : t;
+      row.querySelectorAll('.tagchip').forEach(function(c){ c.classList.toggle('on', c.textContent===activeTag); });
+      render();
+    });
+    row.appendChild(b);
+  });
+  ['q','f-theme','f-year','f-journal','f-oa'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', render);
+    document.getElementById(id).addEventListener('change', render);
+  });
+  document.getElementById('f-reset').addEventListener('click', function(){
+    document.getElementById('q').value = '';
+    document.getElementById('f-theme').value = '';
+    document.getElementById('f-year').value = '';
+    document.getElementById('f-journal').value = '';
+    document.getElementById('f-oa').checked = false;
+    activeTag = '';
+    row.querySelectorAll('.tagchip').forEach(function(c){ c.classList.remove('on'); });
+    render();
+  });
+  renderAlts();
+  render();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
