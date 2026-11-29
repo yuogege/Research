@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>论文关系网络图 · 专业论文看板</title>
+<meta name="description" content="24 篇论文的关系知识图谱：论文—主题—期刊—作者—工艺段，节点可拖拽缩放，点击查看关联。">
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<style>
+  :root{
+    --bg:#f7f5f0; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e0d8; --accent:#0f766e; --accent-soft:#e6f2f0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.6;font-size:15px;overflow:hidden}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header{padding:14px 16px 10px;background:var(--bg);flex:0 0 auto}
+  header .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-family:Georgia,"Noto Serif SC","Songti SC",serif;font-size:22px;line-height:1.3}
+  header .back{font-size:14px;white-space:nowrap}
+  header p.sub{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+  .stats{margin-top:8px;font-size:13px;color:var(--muted)}
+  .stats b{color:var(--accent)}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 16px 10px;flex:0 0 auto}
+  .legend{display:flex;flex-wrap:wrap;gap:6px}
+  .lg-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;font-size:13px;
+    border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+  .lg-btn .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .lg-btn.off{opacity:.45}
+  .lg-btn.off .dot{background:#cbd5e1 !important}
+  .searchbox{display:flex;gap:6px;flex:1;min-width:220px}
+  .searchbox input{flex:1;padding:7px 12px;font-size:14px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+  .searchbox input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .btn{padding:7px 13px;font-size:14px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#c9c2b8}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  #search-result{font-size:13px;color:var(--muted);white-space:nowrap}
+  .hint{padding:0 16px 8px;font-size:12.5px;color:var(--muted);flex:0 0 auto}
+
+  .main{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
+  #network{flex:1;min-width:0;position:relative;background:#fbfaf7;touch-action:none}
+  #network .vis-network{outline:none}
+
+  #panel{width:360px;flex:0 0 auto;background:var(--card);border-left:1px solid var(--line);
+    overflow-y:auto;padding:18px 18px 24px}
+  #panel h2{margin:0 0 4px;font-family:Georgia,"Noto Serif SC","Songti SC",serif;font-size:18px;line-height:1.45}
+  #panel .ptype{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+  #panel .ptype b{color:var(--accent)}
+  #panel p{margin:0 0 10px;font-size:14px}
+  #panel .lbl{font-size:12.5px;color:var(--muted);margin:14px 0 4px;font-weight:700}
+  #panel .rel{background:#fafaf9;border:1px dashed var(--line);border-radius:8px;
+    padding:9px 11px;font-size:13.5px;color:#4b5563}
+  #panel .rel b{color:var(--ink)}
+  #panel .doi{word-break:break-all;font-size:13.5px}
+  #panel .tagchips{display:flex;flex-wrap:wrap;gap:6px}
+  #panel .tagchips span{font-size:12px;padding:2px 10px;border-radius:999px;background:#eef2f7;color:#334155}
+  #panel ul.plist{margin:0;padding:0;list-style:none}
+  #panel ul.plist li{padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px;line-height:1.5}
+  #panel ul.plist li:first-child{border-top:none;padding-top:0}
+  #panel .close{display:none}
+  #panel .empty-note{color:var(--muted);font-size:14px}
+
+  @media (max-width:860px){
+    header h1{font-size:19px}
+    #panel{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:48vh;z-index:30;
+      border-left:none;border-top:1px solid var(--line);border-radius:14px 14px 0 0;
+      box-shadow:0 -6px 24px rgba(0,0,0,.18);transform:translateY(105%);transition:transform .25s ease}
+    #panel.open{transform:none}
+    #panel .close{display:block;position:sticky;top:0;float:right;margin:-6px -6px 0 0;
+      border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;
+      font-size:13px;color:var(--muted);cursor:pointer}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="row">
+    <h1>论文关系网络图</h1>
+    <a class="back" href="index.html">← 回看板列表</a>
+  </div>
+  <p class="sub">24 篇论文的关系知识图谱：论文 — 主题 — 期刊 — 作者 — 工艺段。同一作者、期刊或工艺段被多篇论文共享时，会自然形成枢纽。</p>
+  <div class="stats" id="stats">正在加载…</div>
+</header>
+
+<div class="toolbar">
+  <div class="legend" id="legend"></div>
+  <div class="searchbox">
+    <input type="search" id="q" placeholder="搜论文标题或作者名…" aria-label="搜索节点">
+    <button class="btn primary" id="btn-search" type="button">搜索</button>
+  </div>
+  <span id="search-result"></span>
+  <button class="btn" id="btn-relayout" type="button">重新布局</button>
+  <button class="btn" id="btn-fit" type="button">恢复视图</button>
+</div>
+<div class="hint">拖动平移 · 滚轮 / 双指缩放 · 点任意节点高亮它和它的关联，点空白处恢复 · 图例可开关一类节点</div>
+
+<div class="main">
+  <div id="network"></div>
+  <aside id="panel">
+    <button class="close" id="panel-close" type="button">关闭 ✕</button>
+    <h2>怎么看这张图</h2>
+    <p class="ptype">节点按类型着色 · 连线表示从属关系</p>
+    <p class="empty-note">点任意节点：高亮它和它的一级邻居，其余节点变淡；点论文节点，右侧（手机上是底部）显示完整标题、作者、期刊、DOI 和关联说明。</p>
+    <p class="lbl">节点类型</p>
+    <p class="empty-note" id="panel-counts"></p>
+    <p class="lbl">数据范围</p>
+    <p class="empty-note">2023-11-28 — 2026-11-28，全部国际英文 SCI，DOI 均经 Crossref 核对（方向二另经 OpenAlex 双重核对）。作者只取每篇的第一作者与通讯作者；通讯作者未明确标注的，不建作者节点。</p>
+  </aside>
+</div>
+
+<script>
+/* ================= 数据（与 index.html 同源，逐字一致） ================= */
+var THEMES = {
+  1:{name:"废酸资源化与膜分离",
+     trend:"耐酸膜从“扛得住酸”升级为“高通量、高选择性、可放大”，工艺从单一膜法转向扩散渗析/电渗析与纳滤、膜蒸馏、结晶的多级耦合，目标从单纯回收酸扩展到酸、金属、盐乃至氯气/氢气的多产物资源化。"},
+  2:{name:"MVR 蒸发结晶与高盐废水零排放",
+     trend:"从“单点脱盐”转向“膜—热耦合分盐 + 资源化”的全链条零排放——高压膜/OARO 先提浓以缩小蒸发负荷，MVR 能效全局优化与耐氯腐蚀材质选型是工程落地关键，结垢研究从膜面转向体相结晶控制，母液杂质脱除与高纯分盐产品决定零排放能否从成本中心变成收益来源。"},
+  3:{name:"氨氮 / 氮氧化物 / 有机废气 + 膜检测表征",
+     trend:"从“达标处理”转向“资源化回收 + 在线原位监测”——氨和硝酸盐不再只求去除，而是回收成氨肥产品；膜研究从离线表征转向不停机原位监测，乃至膜本身兼作传感器与执行器。"}
+};
+var JOURNALS = ["Applied Thermal Engineering","BMC Chemistry","Chemical Engineering Journal","Desalination","Environmental Science & Technology","Industrial & Engineering Chemistry Research","International Journal of Heat and Mass Transfer","JOM","Journal of Membrane Science","Nature Communications","Nature Water","Separation and Purification Technology","Water Research"];
+var TAGS = ["NF","树脂","MVR","结晶","脱氨膜","NOx","VOC","陶瓷表征"];
+var AUTHORS = ["Yu Liao","Gang Han","Chenguang Zhu","Jun Gao","Yangbo Qiu","Chuyang Tang","Lichao Teng","Jianquan Luo","Kayode Hassan Lasisi","Kaisong Zhang","Jiawu Liu","Xiaoguang Meng","Yuke Li","Sebastiaan G.J. Heijman","Xiaobao Jia","Yalong Liao","Laiyu Zhang","Qian Chen","Jannik T. Lüthje","Alexander Mitsos","Hamed Kariman","Mehdi Khiadani","Libing Zheng","Mathias Ulbricht","Bart Van der Bruggen","Yuansong Wei","Jamal Darand","Ali Jafarian","Yiqun Yao","Tiezheng Tong","Jisen Huang","Bin Zeng","Lijinhong Huang","Hao Chen","Arup K. SenGupta","Hacer Sakar","Ana Soares","Jaebeom Park","Yongju Choi","Cristopher Da Silva","Runlong Hao","Xuanhao Wu","Lidong Wang","Jing Liu","Yong Dong","Qingfeng Jiang","Yiman He","Jian Jin","Yang Zhao"];
+/* 字段：theme 方向(1/2/3)；title；authors；cite 期刊·卷·年；j 期刊下标；doi；rel 关联；tags 工艺段下标；au 作者下标 */
+var PAPERS = [
+{theme:1,title:"Thiazole-conjugated covalent organic framework membranes enable ultraselective molecular desalination under strongly acidic conditions",authors:"第一作者 Yu Liao · 通讯 Gang Han（南开大学）",cite:"Nature Communications 17 · 2026",j:9,doi:"10.1038/s41467-025-68171-9",rel:"目前耐酸膜材料的上限标杆——若其 NF 段要升级耐酸膜，可对照该 COF 膜的耐酸机理与选择性设计思路。",tags:[0],au:[0,1]},
+{theme:1,title:"Spontaneous chlorine production from chloride-containing brines",authors:"第一作者 Chenguang Zhu · 通讯 Jun Gao（中科院青岛生物能源与过程研究所）",cite:"Nature Communications 17 · 2026",j:9,doi:"10.1038/s41467-025-68181-7",rel:"他的 10% 液体氯化铝路线之外的一条思路——含氯废酸可直接转化为氯气/氢气等高值产品。",tags:[],au:[2,3]},
+{theme:1,title:"Scaling-free electro-membrane crystallization enabled by electric field-assisted organic acid control",authors:"第一作者 Yangbo Qiu · 通讯 Chuyang Tang（香港大学）",cite:"Nature Communications 17 · 2026",j:9,doi:"10.1038/s41467-026-75277-1",rel:"直接对应他 MVR+结晶段最怕的结垢问题——电场-有机酸协同防垢的机理可借鉴到高盐结晶母液处理。",tags:[3],au:[4,5]},
+{theme:1,title:"Highly permeable acid-resistant nanofiltration membranes for metallurgical spent acid treatment: Structure–performance relationships and selective separation mechanisms",authors:"第一作者 Lichao Teng · 通讯 Jianquan Luo（中科院过程工程所）",cite:"Desalination 617 · 2026, 119479",j:3,doi:"10.1016/j.desal.2025.119479",rel:"与他 NF 酸盐分离段直接对标——高通量耐酸膜的选型参数（孔径、电荷、pH 影响）与中试数据可直接参考。",tags:[0],au:[6,7]},
+{theme:1,title:"Sustainable spray coating fabrication of acid-resistant polyamine nanofiltration membrane to separate heavy metal ions and treat acid wastewater",authors:"第一作者 Kayode Hassan Lasisi · 通讯 Kaisong Zhang（中国海洋大学）",cite:"Journal of Membrane Science 724 · 2025, 123989",j:8,doi:"10.1016/j.memsci.2025.123989",rel:"喷涂法是耐酸 NF 膜从实验室走向工程放大的可行路径，对他选膜和评估供应商有直接参考价值。",tags:[0],au:[8,9]},
+{theme:1,title:"Recycling aluminum from polyaluminum chloride sludge through acid dissolution and cation resin separation/purification",authors:"第一作者 Jiawu Liu · 通讯 Xiaoguang Meng",cite:"Water Research 262 · 2024, 122096",j:12,doi:"10.1016/j.watres.2024.122096",rel:"与他“树脂 + 铝盐回收”段同构——酸溶-树脂纯化回收铝盐的工艺参数与杂质控制可直接借鉴到硫酸铝产品提纯。",tags:[1],au:[10,11]},
+{theme:1,title:"Calcium carbonate precoating/acid cleaning method for fouling control in ceramic nanofiltration membranes",authors:"第一作者 Yuke Li · 通讯 Sebastiaan G.J. Heijman（荷兰代尔夫特理工大学）",cite:"Separation and Purification Technology 356 · 2025, 130002",j:11,doi:"10.1016/j.seppur.2024.130002",rel:"直接对应他陶瓷膜段的运行维护——碳酸钙预涂+酸洗是比氯清洗更温和的陶瓷纳滤防污方案。",tags:[7],au:[12,13]},
+{theme:1,title:"Recovery of Inorganic Waste Sulfuric Acid by Membrane Separation: A Concise Review",authors:"第一作者 Xiaobao Jia · 通讯 Yalong Liao",cite:"JOM 77(11) · 2025, 8285–8295",j:7,doi:"10.1007/s11837-025-07696-2",rel:"全文就是他这条工艺路线的现状地图——各膜法优缺点对比与耦合工艺展望可作为他工艺选型与立项论证的引用依据。",tags:[],au:[14,15]},
+{theme:2,title:"Recent development in high-salinity wastewater treatment technologies for zero liquid discharge",authors:"第一作者 Laiyu Zhang（清华深圳国际研究生院）· 通讯 Qian Chen",cite:"Water Research 297 · 2026, 125725",j:12,doi:"10.1016/j.watres.2026.125725",rel:"可作为他整条工艺链（纳滤+树脂→MVR→结晶）的选型对标框架，尤其对高压膜提浓以缩小蒸发负荷的经济性判断有直接参考价值。",tags:[2,3],au:[16,17]},
+{theme:2,title:"Deterministic Global Optimization of Mechanical Vapor Recompression for Brine Concentration in Chlor-Alkali Electrolysis",authors:"第一作者 Jannik T. Lüthje（RWTH Aachen）· 通讯 Alexander Mitsos",cite:"Industrial & Engineering Chemistry Research 64(44) · 2025, 21183–21195",j:5,doi:"10.1021/acs.iecr.5c02189",rel:"MVR 布局选型与材质选择的直接依据——氯离子工况下钛 vs 镍合金的经济性结论对他选蒸发器材质有警示意义。",tags:[2],au:[18,19]},
+{theme:2,title:"Evaluation of mechanical vapor recompression and easy multi-effect desalination systems in different climate conditions—sensitivity and 7E analysis",authors:"第一作者 Hamed Kariman（Edith Cowan University）· 通讯 Mehdi Khiadani",cite:"Desalination 582 · 2024, 117601",j:3,doi:"10.1016/j.desal.2024.117601",rel:"MVR 与多效蒸发二选一的决策依据和能耗对标基准，可用来复核他现有 MVR 路线的合理性。",tags:[2],au:[20,21]},
+{theme:2,title:"Contrasting mixed scaling patterns and mechanisms of nanofiltration and membrane distillation",authors:"第一作者 Libing Zheng（中科院生态环境研究中心）· 通讯 Mathias Ulbricht、Bart Van der Bruggen、Yuansong Wei",cite:"Water Research 258 · 2024, 121671",j:12,doi:"10.1016/j.watres.2024.121671",rel:"直接对应他的纳滤分盐段——CaSO₄/硅垢的防控思路与他进 MVR 前的膜段运行稳定性相关。",tags:[0],au:[22,23,24,25]},
+{theme:2,title:"Long-term simulation of crystallization fouling in a forced circulation crystallizer",authors:"第一作者 Jamal Darand · 通讯 Ali Jafarian（Tarbiat Modares University）",cite:"International Journal of Heat and Mass Transfer 231 · 2024, 125845",j:6,doi:"10.1016/j.ijheatmasstransfer.2024.125845",rel:"可用于他的结晶器换热面结垢预测与清洗周期设计，避免结晶器因结垢导致传热崩溃。",tags:[3],au:[26,27]},
+{theme:2,title:"Mineral scaling and organic fouling in electrodialytic crystallization",authors:"第一作者 Yiqun Yao（Colorado State University）· 通讯 Tiezheng Tong",cite:"Journal of Membrane Science 707 · 2024, 123024",j:8,doi:"10.1016/j.memsci.2024.123024",rel:"与他“分盐提纯、产硫酸铝/氯化铝产品”的目标相关——电渗析结晶是分盐制高纯盐的备选路线，其结垢控制经验可迁移。",tags:[3],au:[28,29]},
+{theme:2,title:"Selective removal of calcium, lead, zinc and magnesium from evaporative crystallization mother liquor of high-ammonium and high-salinity wastewater from rare earth smelting",authors:"第一作者 Jisen Huang（赣南科技学院）· 通讯 Bin Zeng、Lijinhong Huang",cite:"BMC Chemistry 20 · 2026, article 131",j:1,doi:"10.1186/s13065-026-01807-z",rel:"直接对应他最关心的母液循环杂质累积问题——母液中 Ca/Mg/重金属的脱除方案可直接借鉴。",tags:[3],au:[30,31,32]},
+{theme:2,title:"Accelerated low-temperature, low-fouling brine concentration through evaporative ion exchange mediated by the effect of functional groups",authors:"第一作者 Hao Chen · 通讯 Arup K. SenGupta（Lehigh University）",cite:"Nature Water 2(10) · 2024, 1009–1018",j:10,doi:"10.1038/s44221-024-00305-7",rel:"低温低结垢浓缩的新思路，可作为他 MVR 前段浓缩的补充或替代路线参考，尤其适合结垢严重的料液。",tags:[],au:[33,34]},
+{theme:3,title:"Ammonia recovery from ion exchange brine via hollow fibre membrane contactors: Operational insights and product formation",authors:"第一作者 Hacer Sakar · 通讯 Ana Soares（Cranfield University）",cite:"Chemical Engineering Journal 523 · 2025, 167872",j:2,doi:"10.1016/j.cej.2025.167872",rel:"最贴近工程落地的一篇，给出膜接触器串联运行参数、水迁移规律和硫酸铵产品纯度数据，可直接用于吹脱塔后膜脱氨段的工艺设计与产品化论证。",tags:[4],au:[35,36]},
+{theme:3,title:"Direct solid-phase nitrogenous fertilizer recovery from wastewater: The hybrid system of membrane contactor and solvent-driven fractional crystallization",authors:"第一作者 Jaebeom Park · 通讯 Yongju Choi（首尔国立大学）",cite:"Water Research 278 · 2025, 123372",j:12,doi:"10.1016/j.watres.2025.123372",rel:"突破了“膜法只能回收硫酸铵溶液”的局限，给出氨→固体肥料的产品升级路线，对他“膜法氨回收成产品”的目标最有参考价值。",tags:[4,3],au:[37,38]},
+{theme:3,title:"Modeling nitrogen recovery and water transport in gas-permeable membranes",authors:"第一作者 Cristopher Da Silva（巴塞罗那大学）· 末位作者 Joan Dosta（通讯作者未在摘要页明确标注）",cite:"Water Research 269 · 2025, 122771",j:12,doi:"10.1016/j.watres.2024.122771",rel:"可直接用于膜接触器选型与放大计算，特别是预测吸收液被水稀释/体积膨胀的程度，避免硫酸铵产品浓度达不到设计值。",tags:[4],au:[39]},
+{theme:3,title:"Electrochemical Reduction of Flue Gas Denitrification Wastewater to Ammonia Using a Dual-Defective Cu₂O@Cu Heterojunction Electrode",authors:"第一作者 Runlong Hao · 通讯 Runlong Hao / Xuanhao Wu / Lidong Wang",cite:"Environmental Science & Technology 58(12) · 2024, 5557–5566",j:4,doi:"10.1021/acs.est.3c09811",rel:"为他的 NOx 吸收/预处理工艺提供“吸收液不作废水排放、而是电化学回收成氨/铵肥”的资源化后端路线，可直接对接其预处理段的含硝废液。",tags:[5],au:[40,41,42]},
+{theme:3,title:"Kinetics of Nitric Oxide Absorption from Flue Gas Using an Advanced Oxidation Process with Sodium Persulfate Solution",authors:"第一作者 Jing Liu · 通讯 Yong Dong（山东大学）",cite:"Industrial & Engineering Chemistry Research 63(12) · 2024, 5053–5064",j:5,doi:"10.1021/acs.iecr.3c03993",rel:"给出氧化吸收 NO 的定量动力学模型与 pH/温度/氧化剂浓度的影响规律，可用于校核和优化他的 NOx 预处理吸收塔设计参数。",tags:[5],au:[43,44]},
+{theme:3,title:"Thermodynamic design and experimental study of a condensation recovery system for VOCs",authors:"第一作者 Qingfeng Jiang（通讯作者未在检索页确认）",cite:"Applied Thermal Engineering 236 · 2024, 121822",j:0,doi:"10.1016/j.applthermaleng.2023.121822",rel:"与其已授权的高浓度有机废气冷凝回收装置同属冷凝回收路线，可作制冷流程、能耗与回收性能的对标设计参考。",tags:[6],au:[45]},
+{theme:3,title:"Unveiling the pore size change in polyamide membrane using aggregation induced emission",authors:"第一作者 Yiman He · 通讯 Jian Jin（靳健）",cite:"Journal of Membrane Science 714 · 2025, 123434",j:8,doi:"10.1016/j.memsci.2024.123434",rel:"可为纳滤膜在线完整性检测提供“孔径变化—荧光信号”的原位监测新思路，区别于压力衰减法的离线停机检测。",tags:[0],au:[46,47]},
+{theme:3,title:"Piezoceramic membrane with built-in ultrasound for reactive oxygen species generation and synergistic vibration anti-fouling",authors:"第一作者兼通讯作者 Yang Zhao（赵阳，东南大学）",cite:"Nature Communications 15 · 2024, 4845",j:9,doi:"10.1038/s41467-024-49266-1",rel:"陶瓷膜“膜本身即传感器/执行器”的原位一体化思路，可启发陶瓷在线表征装置（CN223500894U）从单纯表征向“在线监测 + 原位干预”升级。",tags:[7],au:[48]}
+];
+
+/* ================= 建图 ================= */
+var GROUP = {
+  paper:{label:"论文", color:"#0f766e", border:"#0b5e57", size:15, shape:"dot"},
+  theme:{label:"主题", color:"#b45309", border:"#92400e", size:26, shape:"dot"},
+  journal:{label:"期刊", color:"#1d4ed8", border:"#1e40af", size:17, shape:"dot"},
+  author:{label:"作者", color:"#7c3aed", border:"#6d28d9", size:11, shape:"dot"},
+  tag:{label:"工艺段", color:"#15803d", border:"#166534", size:15, shape:"diamond"}
+};
+function shortTitle(t){ return t.length > 14 ? t.slice(0,14).trimEnd() + "…" : t; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+var nodesArr = [], edgesArr = [], groupOf = {}, nodeOrig = {}, eid = 0;
+function addNode(id, label, group, title){
+  var g = GROUP[group];
+  nodesArr.push({id:id, label:label, group:group, title:title, shape:g.shape, size:g.size,
+    color:{background:g.color, border:g.border, highlight:{background:g.color, border:g.border}, hover:{background:g.color, border:g.border}},
+    font:{size:12, color:"#1f2937", strokeWidth:3, strokeColor:"#ffffff", face:"-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif"}});
+  groupOf[id] = group;
+  nodeOrig[id] = {background:g.color, border:g.border};
+}
+function addEdge(from, to){ edgesArr.push({id:"e"+(eid++), from:from, to:to}); }
+
+PAPERS.forEach(function(p, i){
+  addNode("p"+i, shortTitle(p.title), "paper", p.title);
+});
+[1,2,3].forEach(function(t){
+  addNode("t"+t, THEMES[t].name, "theme", THEMES[t].name + "（8 篇）");
+});
+JOURNALS.forEach(function(j, i){ addNode("j"+i, j, "journal", j); });
+AUTHORS.forEach(function(a, i){ addNode("a"+i, a, "author", a); });
+TAGS.forEach(function(t, i){ addNode("g"+i, t, "tag", "工艺段：" + t); });
+
+PAPERS.forEach(function(p, i){
+  addEdge("p"+i, "t"+p.theme);
+  addEdge("p"+i, "j"+p.j);
+  p.au.forEach(function(a){ addEdge("p"+i, "a"+a); });
+  p.tags.forEach(function(g){ addEdge("p"+i, "g"+g); });
+});
+
+var nodes = new vis.DataSet(nodesArr);
+var edges = new vis.DataSet(edgesArr);
+var container = document.getElementById("network");
+var network = new vis.Network(container, {nodes:nodes, edges:edges}, {
+  nodes:{borderWidth:2},
+  edges:{color:{color:"#cbd5e1", highlight:"#0f766e", hover:"#0f766e"}, width:1.2, smooth:{type:"continuous"}},
+  physics:{enabled:true, barnesHut:{gravitationalConstant:-6000, centralGravity:0.25, springLength:160, springConstant:0.05, damping:0.09, avoidOverlap:0.3}, stabilization:{iterations:1200, updateInterval:25}},
+  interaction:{hover:true, tooltipDelay:150, zoomView:true, dragView:true, navigationButtons:false, keyboard:false}
+});
+/* 布局稳定后停止物理引擎，避免持续抖动 */
+network.on("stabilizationIterationsDone", function(){ network.setOptions({physics:{enabled:false}}); });
+
+/* ================= 统计与图例 ================= */
+var counts = {paper:PAPERS.length, theme:3, journal:JOURNALS.length, author:AUTHORS.length, tag:TAGS.length};
+document.getElementById("stats").innerHTML =
+  "<b>" + nodes.length + "</b> 个节点 · <b>" + edges.length + "</b> 条连线 — " +
+  "论文 <b>" + counts.paper + "</b> · 主题 <b>" + counts.theme + "</b> · 期刊 <b>" + counts.journal + "</b> · 作者 <b>" + counts.author + "</b> · 工艺段 <b>" + counts.tag + "</b>";
+document.getElementById("panel-counts").textContent =
+  "论文 " + counts.paper + " · 主题 " + counts.theme + " · 期刊 " + counts.journal + " · 作者 " + counts.author + " · 工艺段 " + counts.tag + "，共 " + nodes.length + " 个节点、" + edges.length + " 条连线。";
+
+var hiddenGroups = {};
+function applyVisibility(){
+  var nu = [];
+  nodes.forEach(function(n){ nu.push({id:n.id, hidden:!!hiddenGroups[n.group]}); });
+  nodes.update(nu);
+  var eu = [];
+  edges.forEach(function(e){
+    eu.push({id:e.id, hidden:!!hiddenGroups[groupOf[e.from]] || !!hiddenGroups[groupOf[e.to]]});
+  });
+  edges.update(eu);
+}
+var legendEl = document.getElementById("legend");
+Object.keys(GROUP).forEach(function(g){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "lg-btn"; b.dataset.group = g;
+  b.innerHTML = '<span class="dot" style="background:' + GROUP[g].color + '"></span>' + GROUP[g].label + " " + counts[g];
+  b.addEventListener("click", function(){
+    hiddenGroups[g] = !hiddenGroups[g];
+    b.classList.toggle("off", !!hiddenGroups[g]);
+    clearFade();
+    applyVisibility();
+  });
+  legendEl.appendChild(b);
+});
+
+/* ================= 高亮 / 淡化 ================= */
+var FADE_NODE = {background:"rgba(226,232,240,0.45)", border:"rgba(203,213,225,0.45)"};
+function fadeOthers(keepSet){
+  var nu = [];
+  nodes.forEach(function(n){
+    if(keepSet.has(n.id)){
+      nu.push({id:n.id, color:{background:nodeOrig[n.id].background, border:nodeOrig[n.id].border, highlight:{background:nodeOrig[n.id].background, border:nodeOrig[n.id].border}, hover:{background:nodeOrig[n.id].background, border:nodeOrig[n.id].border}}, font:{color:"#1f2937"}});
+    } else {
+      nu.push({id:n.id, color:{background:FADE_NODE.background, border:FADE_NODE.border, highlight:{background:FADE_NODE.background, border:FADE_NODE.border}, hover:{background:FADE_NODE.background, border:FADE_NODE.border}}, font:{color:"rgba(107,114,128,0.45)"}});
+    }
+  });
+  nodes.update(nu);
+  var eu = [];
+  edges.forEach(function(e){
+    eu.push({id:e.id, color:(keepSet.has(e.from) && keepSet.has(e.to)) ? "#94a3b8" : "rgba(203,213,225,0.25)"});
+  });
+  edges.update(eu);
+}
+function clearFade(){
+  var nu = [];
+  nodes.forEach(function(n){
+    nu.push({id:n.id, color:{background:nodeOrig[n.id].background, border:nodeOrig[n.id].border, highlight:{background:nodeOrig[n.id].background, border:nodeOrig[n.id].border}, hover:{background:nodeOrig[n.id].background, border:nodeOrig[n.id].border}}, font:{color:"#1f2937"}});
+  });
+  nodes.update(nu);
+  var eu = [];
+  edges.forEach(function(e){ eu.push({id:e.id, color:"#cbd5e1"}); });
+  edges.update(eu);
+  network.unselectAll();
+}
+
+/* ================= 详情面板 ================= */
+var panel = document.getElementById("panel");
+function papersOf(pred){
+  var out = [];
+  PAPERS.forEach(function(p, i){ if(pred(p, i)) out.push(i); });
+  return out;
+}
+function paperListHTML(list){
+  return '<ul class="plist">' + list.map(function(i){
+    return '<li><a href="#" data-p="' + i + '">' + esc(PAPERS[i].title) + '</a><br><span style="color:#6b7280;font-size:12.5px">' + esc(PAPERS[i].cite) + '</span></li>';
+  }).join("") + '</ul>';
+}
+function showDetail(id){
+  var html = "";
+  if(id.charAt(0) === "p"){
+    var p = PAPERS[+id.slice(1)];
+    html = '<h2>' + esc(p.title) + '</h2>'
+      + '<p class="ptype"><b>论文</b> · ' + esc(THEMES[p.theme].name) + '</p>'
+      + '<p>' + esc(p.authors) + '</p>'
+      + '<p>' + esc(p.cite) + '</p>'
+      + '<p class="doi">DOI: <a href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener">' + esc(p.doi) + '</a></p>'
+      + (p.tags.length ? '<p class="lbl">工艺段</p><div class="tagchips">' + p.tags.map(function(g){ return '<span>' + esc(TAGS[g]) + '</span>'; }).join("") + '</div>' : '')
+      + '<p class="lbl">与本人工艺的关联</p><p class="rel"><b>关联：</b>' + esc(p.rel) + '</p>';
+  } else if(id.charAt(0) === "t"){
+    var t = +id.slice(1), list = papersOf(function(p){ return p.theme === t; });
+    html = '<h2>' + esc(THEMES[t].name) + '</h2>'
+      + '<p class="ptype"><b>主题</b> · ' + list.length + ' 篇论文</p>'
+      + '<p class="lbl">主线趋势</p><p>' + esc(THEMES[t].trend) + '</p>'
+      + '<p class="lbl">该主题的论文</p>' + paperListHTML(list);
+  } else if(id.charAt(0) === "j"){
+    var j = +id.slice(1), list = papersOf(function(p){ return p.j === j; });
+    html = '<h2>' + esc(JOURNALS[j]) + '</h2>'
+      + '<p class="ptype"><b>期刊</b> · ' + list.length + ' 篇论文</p>'
+      + '<p class="lbl">该期刊的论文</p>' + paperListHTML(list);
+  } else if(id.charAt(0) === "a"){
+    var a = +id.slice(1), list = papersOf(function(p){ return p.au.indexOf(a) !== -1; });
+    html = '<h2>' + esc(AUTHORS[a]) + '</h2>'
+      + '<p class="ptype"><b>作者</b> · 参与 ' + list.length + ' 篇论文（第一作者或通讯作者）</p>'
+      + '<p class="lbl">参与的论文</p>' + paperListHTML(list);
+  } else if(id.charAt(0) === "g"){
+    var g = +id.slice(1), list = papersOf(function(p){ return p.tags.indexOf(g) !== -1; });
+    html = '<h2>工艺段：' + esc(TAGS[g]) + '</h2>'
+      + '<p class="ptype"><b>工艺段</b> · ' + list.length + ' 篇论文</p>'
+      + '<p class="lbl">带该标签的论文</p>' + paperListHTML(list);
+  }
+  panel.innerHTML = '<button class="close" id="panel-close" type="button">关闭 ✕</button>' + html;
+  document.getElementById("panel-close").addEventListener("click", function(){
+    panel.classList.remove("open"); clearFade();
+  });
+  panel.classList.add("open");
+}
+panel.addEventListener("click", function(ev){
+  var a = ev.target.closest("a[data-p]");
+  if(a){ ev.preventDefault(); showDetail("p" + a.dataset.p); }
+});
+
+/* ================= 点击交互 ================= */
+network.on("click", function(params){
+  if(params.nodes.length){
+    var id = params.nodes[0];
+    var keep = new Set([id]);
+    network.getConnectedNodes(id).forEach(function(x){ keep.add(x); });
+    fadeOthers(keep);
+    showDetail(id);
+  } else {
+    clearFade();
+    panel.classList.remove("open");
+  }
+});
+
+/* ================= 搜索 ================= */
+function doSearch(){
+  var q = document.getElementById("q").value.trim().toLowerCase();
+  var res = document.getElementById("search-result");
+  if(!q){ res.textContent = ""; clearFade(); return; }
+  var hits = [], pCount = 0, aCount = 0;
+  PAPERS.forEach(function(p, i){
+    if(p.title.toLowerCase().indexOf(q) !== -1 || p.authors.toLowerCase().indexOf(q) !== -1){
+      hits.push("p" + i); pCount++;
+    }
+  });
+  AUTHORS.forEach(function(a, i){
+    if(a.toLowerCase().indexOf(q) !== -1){ hits.push("a" + i); aCount++; }
+  });
+  if(!hits.length){
+    res.textContent = "未找到与「" + document.getElementById("q").value.trim() + "」相关的节点";
+    clearFade();
+    return;
+  }
+  var keep = new Set(hits);
+  hits.forEach(function(id){ network.getConnectedNodes(id).forEach(function(x){ keep.add(x); }); });
+  fadeOthers(keep);
+  network.selectNodes(hits);
+  network.fit({nodes:hits, animation:{duration:600, easingFunction:"easeInOutQuad"}});
+  res.textContent = "找到 " + hits.length + " 个节点（论文 " + pCount + " · 作者 " + aCount + "）";
+  if(hits.length === 1) showDetail(hits[0]);
+}
+document.getElementById("btn-search").addEventListener("click", doSearch);
+document.getElementById("q").addEventListener("keydown", function(ev){ if(ev.key === "Enter") doSearch(); });
+
+/* ================= 工具按钮 ================= */
+document.getElementById("btn-relayout").addEventListener("click", function(){
+  network.setOptions({physics:{enabled:true}});
+  network.stabilize(600);
+});
+document.getElementById("btn-fit").addEventListener("click", function(){
+  clearFade();
+  document.getElementById("search-result").textContent = "";
+  network.fit({animation:{duration:600, easingFunction:"easeInOutQuad"}});
+});
+document.getElementById("panel-close").addEventListener("click", function(){
+  panel.classList.remove("open"); clearFade();
+});
+</script>
+</body>
+</html>
